@@ -1,0 +1,12 @@
+{
+  "name": "tactics-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "لوحة تكتيك متحركة: كل هدف ملف JSON، والأداة تطلع صفحة تفاعلية وفيديو أفقي ورأسي",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "render": "node tools/render.mjs"
+  },
+  "dependencies": { "puppeteer-core": "^24.0.0" }
+}
