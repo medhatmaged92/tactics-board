@@ -281,7 +281,9 @@ function drawAnnotation(a, t) {
     ctx.lineTo(ex - Math.cos(ea) * 9 * S, ey - Math.sin(ea) * 9 * S); ctx.fill();
     if (a.label) pill(a.label, s.x, s.y - rad - 58 * S, GOLD, '#1a1300', 22 * S);
   } else if (a.type === 'tag') {
-    const q = pos(a.player, t), s = toScreen(q.x, q.y), o = a.off || [0, -50];
+    // default: opposite side to the player's name label, so the two never overlap
+    const pl = P[a.player], side = pl.name ? -(pl.lab || (pl.team === G.attacking ? -1 : 1)) : -1;
+    const q = pos(a.player, t), s = toScreen(q.x, q.y), o = a.off || [0, side * 55];
     pill(a.label, s.x + o[0] * S, s.y + o[1] * S, a.bg || 'rgba(255,255,255,.95)', a.fg || '#0b1a12', 18 * S);
   }
   ctx.restore();
