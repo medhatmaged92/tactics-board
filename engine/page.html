@@ -43,6 +43,7 @@ ol button.on{outline:2px solid var(--gold)}
   <button id="slow" aria-pressed="false">سرعة ½</button>
   <button id="mH" aria-pressed="true">أفقي 16:9</button>
   <button id="mV" aria-pressed="false">رأسي 9:16</button>
+  <button id="sty" aria-pressed="false">شكل اللوحة</button>
 </div>
 <ol id="steps"></ol>
 <p class="note" id="note"></p>
@@ -83,6 +84,10 @@ $('slow').addEventListener('click', e => { speed = speed === 1 ? .5 : 1; e.curre
 function mode(m) { B.setMode(m); stage.classList.toggle('v', m === 'vertical'); $('mH').setAttribute('aria-pressed', m !== 'vertical'); $('mV').setAttribute('aria-pressed', m === 'vertical'); draw(); }
 $('mH').addEventListener('click', () => mode('landscape'));
 $('mV').addEventListener('click', () => mode('vertical'));
+const sty = $('sty');
+function styleLabel() { sty.textContent = B.style === 'cinema' ? 'شكل اللوحة' : 'الشكل السينمائي'; }
+styleLabel();
+sty.addEventListener('click', () => { B.setStyle(B.style === 'cinema' ? 'board' : 'cinema'); styleLabel(); draw(); });
 stepsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; t = B.steps[+b.dataset.i].a + .01; playing = true; setPlay(); });
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) { playing = false; t = 15.6; setPlay(); }
 Promise.all(['400', '700', '800', '900'].map(w => document.fonts.load(`${w} 40px Cairo`, 'هدف'))).catch(() => {}).finally(() => { window.__ready = true; requestAnimationFrame(loop); });

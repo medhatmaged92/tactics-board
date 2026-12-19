@@ -44,6 +44,7 @@ function load(goal) {
   P = Object.fromEntries(goal.players.map(p => [p.id, p]));
   GOAL_T = goal.goal ? goal.goal.t : 1e9;
   GOAL_PT = goal.goal ? goal.goal.target : GOAL_PT;
+  style = goal.style || 'board';
 }
 const pos = (id, t) => track(P[id].keys, t);
 const teamOf = p => G.teams[p.team];
@@ -75,7 +76,7 @@ function ball(t) {
 }
 
 // ---------- canvas / camera ----------
-let canvas, ctx, W, H, mode = 'landscape', S = 1, camNow;
+let canvas, ctx, W, H, mode = 'landscape', S = 1, camNow, style = 'board';
 function setCanvas(c) { canvas = c; ctx = c.getContext('2d'); }
 function setMode(m) {
   mode = m;
@@ -372,7 +373,7 @@ function drawCelebration(t) {
   if (!G.goal) return;
   const t0 = GOAL_T + .05, u = prog(t, t0, t0 + 3.4);
   if (u <= 0 || u >= 1) return;
-  const g = toScreen(GOAL_PT.x, GOAL_PT.y), att = G.teams[G.attacking];
+  const g = (style === 'cinema' ? proj(GOAL_PT.x, GOAL_PT.y, GOAL_PT.h ?? 2) : null) || toScreen(GOAL_PT.x, GOAL_PT.y), att = G.teams[G.attacking];
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   const fl = Math.max(0, 1 - u * 6);
   if (fl > 0) { ctx.fillStyle = `rgba(255,255,255,${fl * .55})`; ctx.fillRect(0, 0, W, H); }
@@ -453,9 +454,18 @@ function drawOutro(t) {
   });
 }
 
+/*CINEMA*/
+
 function renderAt(t) {
   t = clamp(t, 0, DURATION);
   camera(t);
+  if (style === 'cinema') {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    renderCinema(t);
+    vignette(.45 + (G.slowmo ? .2 * fadeWin(t, G.slowmo[0], G.slowmo[1], .3) : 0));
+    drawScoreboard(t); drawSlowMo(t); drawCaption(t); drawCelebration(t); drawIntro(t); drawOutro(t);
+    return;
+  }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   drawPitch();
   drawGoalFrame(t);
@@ -469,7 +479,7 @@ function renderAt(t) {
 }
 
 window.Board = {
-  load, setCanvas, setMode, renderAt, stepNum,
+  load, setCanvas, setMode, renderAt, stepNum, setStyle(s) { style = s; }, get style() { return style; },
   get DURATION() { return DURATION; }, get steps() { return G.steps; }, get goal() { return G; }, get mode() { return mode; },
 };
 })();

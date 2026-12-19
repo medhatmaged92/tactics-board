@@ -15,7 +15,7 @@ const chrome = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/c
 if (!chrome) { console.error('Chrome not found: set CHROME_PATH'); process.exit(1); }
 const browser = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-gpu'], headless: true });
 for (const file of files) {
-  const { goal, out, page: pagePath } = build(file);
+  const { goal, out, page: pagePath } = build(file, opt.style);
   const page = await browser.newPage();
   await page.goto('file://' + pagePath.replace(/\\/g, '/'));
   await page.waitForFunction('window.__ready === true');
@@ -23,7 +23,7 @@ for (const file of files) {
   const grab = t => page.evaluate(t => { Board.renderAt(t); return document.getElementById('cv').toDataURL('image/jpeg', 0.93).split(',')[1]; }, t);
   for (const m of modes) {
     await page.evaluate(m => Board.setMode(m), m);
-    const tag = m === 'vertical' ? '9x16' : '16x9';
+    const tag = (m === 'vertical' ? '9x16' : '16x9') + (goal.style === 'cinema' ? '-cinema' : '');
     if (opt.stills) {
       for (const t of opt.stills.split(',').map(Number)) fs.writeFileSync(`${out}/still-${tag}-${t}.jpg`, Buffer.from(await grab(t), 'base64'));
       continue;
